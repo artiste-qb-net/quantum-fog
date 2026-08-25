@@ -1,0 +1,73 @@
+# Reviving Quantum Fog on Python 3.14 (2026-08)
+
+Quantum Fog was last touched in **February 2019**. This note records a revival pass
+that brought the core back to life on **Python 3.14** with current scientific
+libraries. Headline: the core needed **no source changes** — only modern dependencies.
+The code was already Python-3 (no `print`-statement / `xrange` / `iteritems` cruft).
+
+## Setup
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Run examples from *inside* their directory (they use relative paths for the `.bif`/
+`.dot`/`.csv` files they read and write), with the repo root on `PYTHONPATH`:
+
+```bash
+cd examples_cbnets && PYTHONPATH=.. ../.venv/bin/python WetGrass.py     # classical
+cd examples_qbnets && PYTHONPATH=.. ../.venv/bin/python QuWetGrass.py   # quantum
+cd learning       && PYTHONPATH=.. ../.venv/bin/python ChowLiuTreeLner.py
+```
+
+## Status after revival
+
+### ✅ Core engine — works, unchanged
+`nodes/`, `graphs/`, `potentials/`, `inference/` import and run on numpy 2.5 /
+pandas 3.0 / networkx 3.6.
+
+- **`examples_cbnets/WetGrass.py`** (classical Bayesian net): all three inference
+  engines — enumeration (brute), MCMC, and join-tree — agree on the marginals; `.bif`
+  and `.dot` are written correctly.
+- **`examples_qbnets/QuWetGrass.py`** (quantum Bayesian net): runs end-to-end; brute
+  and join-tree agree, and the quantum marginals genuinely differ from the classical
+  ones (complex-amplitude "quantum potentials"). This is the density-matrix-as-graph
+  feature — the reason QB-nets are interesting alongside the superoperator work.
+
+### ✅ Learning subsystem — mostly works (needs `scipy`)
+`learning/` has **no** dead dependencies (pure numpy/pandas/scipy). Verified running:
+Chow–Liu tree, naive Bayes, structure learner, hill-climbing.
+
+- **Known bug:** `learning/NetParamsLner.py` fails in its **quantum** parameter-learning
+  branch (`KeyError: 'last_col_with_vals'`). This is *pre-existing*, not a port
+  regression — line 216 contains a literal placeholder `reset_index(name='"...')`, and
+  the surrounding `Series.reset_index(name=...)` reshape pattern (shared with
+  `NetStrucScorer.py:451`) is fragile under pandas 3.0. The classical path is fine.
+  Fixing the quantum branch is a small standalone task.
+
+### ⚠️ PBNT/ — vendored legacy toolkit, off the core path
+The bundled Python Bayes Net Toolbox imports itself as lowercase `pbnt`, but the
+directory is `PBNT`; Python's import finder is case-sensitive, so `import pbnt` fails
+even on macOS. **Nothing in the QFog core imports `pbnt`** (only PBNT-internal files
+do), so this does not affect the engine. Fix when needed by renaming the directory
+`PBNT` → `pbnt`.
+
+### ❌ jupyter-notebooks/inference_via_ext_software/ — quarantined (dead deps)
+The *only* dead-dependency surface in the whole repo. 10 auto-generated bridge files
+(`ModelMaker_Edward.py`, `ModelMaker_PyMC3.py`, and their `WetGrass_*_{edward,pymc3}.py`
+outputs) depend on **theano, edward, pymc3, tensorflow 1.x** — all abandoned years ago
+and unshippable on Python 3.14. Reviving this means porting to modern
+**PyMC (v5+) / TensorFlow-Probability / PyTorch**, a separate project. Left as-is.
+
+## Minor, non-blocking
+- Several docstrings contain invalid escape sequences (`\s`, `\|`, `\ `) that raise
+  `SyntaxWarning` under 3.14 (`"...will not work in the future"`). Harmless today; fix
+  by making those docstrings raw strings (`r"""..."""`).
+
+## Suggested next steps
+1. Fix the `NetParamsLner` quantum branch + `NetStrucScorer` `reset_index(name=)` pattern.
+2. Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).
+3. Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals as regression tests.
+4. Silence the docstring `SyntaxWarning`s.
+5. (Bigger) port the external-software inference bridge to modern PyMC/TFP.

@@ -4,3 +4,4 @@
 __pycache__
 .ipynb_checkpoints
 .octave-workspace
+.venv/
