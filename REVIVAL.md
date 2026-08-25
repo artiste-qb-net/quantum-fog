@@ -21,6 +21,16 @@ cd examples_qbnets && PYTHONPATH=.. ../.venv/bin/python QuWetGrass.py   # quantu
 cd learning       && PYTHONPATH=.. ../.venv/bin/python ChowLiuTreeLner.py
 ```
 
+## Tests
+
+A regression suite pins the deterministic engines (enumeration + join-tree) on the
+WetGrass / QuWetGrass nets — both classical and quantum — plus import guards for the
+clean `learning/` modules. MCMC is stochastic and intentionally not pinned.
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+```
+
 ## Status after revival
 
 ### ✅ Core engine — works, unchanged
@@ -68,6 +78,6 @@ and unshippable on Python 3.14. Reviving this means porting to modern
 ## Suggested next steps
 1. Fix the `NetParamsLner` quantum branch + `NetStrucScorer` `reset_index(name=)` pattern.
 2. Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).
-3. Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals as regression tests.
+3. ~~Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals.~~ **Done** — see `tests/`.
 4. Silence the docstring `SyntaxWarning`s.
 5. (Bigger) port the external-software inference bridge to modern PyMC/TFP.
