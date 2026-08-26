@@ -70,3 +70,15 @@ def test_jointree_agrees_with_enumeration(name):
 def test_clean_learning_modules_import(mod):
     """The learning/ subsystem has no dead deps; guard against import regressions."""
     importlib.import_module(f"learning.{mod}")
+
+
+def test_pbnt_toolkit_imports():
+    """The vendored PBNT toolkit (directory renamed PBNT -> pbnt, py2 imports fixed)
+    imports cleanly on Python 3. It is off the QFog core path but kept working."""
+    import pbnt
+    import pbnt.Node
+    import pbnt.Graph
+    import pbnt.Distribution
+    import pbnt.Inference
+    from pbnt.Utilities import Utilities  # noqa: F401
+    assert pbnt.BLANKEVIDENCE == -1

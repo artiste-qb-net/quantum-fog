@@ -35,8 +35,6 @@ from numpy import *
 import numpy.random as ra
 from pbnt.__init__ import BLANKEVIDENCE
 
-from __init__ import *
-
 # Miscellaneous utility functions for use with the rest of the BayesNet Package
 
 

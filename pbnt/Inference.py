@@ -39,7 +39,7 @@ from numpy import *
 import numpy.random as ra
 
 #Local Project Modules
-from __init__ import *
+from pbnt import *
 from pbnt.Graph import *
 from pbnt.Node import *
 from pbnt.Distribution import *

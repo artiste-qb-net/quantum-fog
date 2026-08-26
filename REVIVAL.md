@@ -56,12 +56,14 @@ Chow–Liu tree, naive Bayes, structure learner, hill-climbing.
   `NetStrucScorer.py:451`) is fragile under pandas 3.0. The classical path is fine.
   Fixing the quantum branch is a small standalone task.
 
-### ⚠️ PBNT/ — vendored legacy toolkit, off the core path
+### ✅ pbnt/ — vendored legacy toolkit, now imports
 The bundled Python Bayes Net Toolbox imports itself as lowercase `pbnt`, but the
-directory is `PBNT`; Python's import finder is case-sensitive, so `import pbnt` fails
-even on macOS. **Nothing in the QFog core imports `pbnt`** (only PBNT-internal files
-do), so this does not affect the engine. Fix when needed by renaming the directory
-`PBNT` → `pbnt`.
+directory was `PBNT`; Python's import finder is case-sensitive, so `import pbnt` failed
+even on macOS. **Fixed:** the directory was renamed `PBNT` → `pbnt`, and its two
+Python-2 `from __init__ import *` implicit-relative imports (in `pbnt/Inference.py` and
+`pbnt/Utilities/Utilities.py`) were made explicit. `pbnt` now imports cleanly (guarded by
+a test). It remains **off the QFog core path** (only PBNT-internal files import it); the
+live engine is the homegrown `inference/` package.
 
 ### ❌ jupyter-notebooks/inference_via_ext_software/ — quarantined (dead deps)
 The *only* dead-dependency surface in the whole repo. 10 auto-generated bridge files
@@ -77,7 +79,7 @@ and unshippable on Python 3.14. Reviving this means porting to modern
 
 ## Suggested next steps
 1. Fix the `NetParamsLner` quantum branch + `NetStrucScorer` `reset_index(name=)` pattern.
-2. Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).
+2. ~~Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).~~ **Done** — dir renamed + py2 imports fixed; imports guarded by a test.
 3. ~~Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals.~~ **Done** — see `tests/`.
 4. ~~Silence the docstring `SyntaxWarning`s.~~ **Done.**
 5. (Bigger) port the external-software inference bridge to modern PyMC/TFP.
