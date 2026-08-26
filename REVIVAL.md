@@ -71,13 +71,13 @@ and unshippable on Python 3.14. Reviving this means porting to modern
 **PyMC (v5+) / TensorFlow-Probability / PyTorch**, a separate project. Left as-is.
 
 ## Minor, non-blocking
-- Several docstrings contain invalid escape sequences (`\s`, `\|`, `\ `) that raise
-  `SyntaxWarning` under 3.14 (`"...will not work in the future"`). Harmless today; fix
-  by making those docstrings raw strings (`r"""..."""`).
+- ~~Several docstrings contained invalid escape sequences (`\s`, `\|`, `\ `) that raised
+  `SyntaxWarning` under 3.14.~~ **Fixed** — the 7 offending docstrings are now raw strings
+  (`r"""..."""`); a compile scan of the live code reports zero SyntaxWarnings.
 
 ## Suggested next steps
 1. Fix the `NetParamsLner` quantum branch + `NetStrucScorer` `reset_index(name=)` pattern.
 2. Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).
 3. ~~Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals.~~ **Done** — see `tests/`.
-4. Silence the docstring `SyntaxWarning`s.
+4. ~~Silence the docstring `SyntaxWarning`s.~~ **Done.**
 5. (Bigger) port the external-software inference bridge to modern PyMC/TFP.

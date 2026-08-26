@@ -13,7 +13,7 @@ class QuWetGrass:
 
     @staticmethod
     def build_bnet():
-        """
+        r"""
         Builds QBnet called QuWetGrass with diamond shape
                 Cloudy
                 /    \
