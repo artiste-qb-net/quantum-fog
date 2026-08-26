@@ -72,6 +72,30 @@ def test_clean_learning_modules_import(mod):
     importlib.import_module(f"learning.{mod}")
 
 
+def test_netparamslner_learns_normalized_pots():
+    """Parameter learning (learn_pot_df) yields a normalized conditional pot in both
+    the classical (sum P = 1) and quantum (sum |amplitude|^2 = 1) cases. Guards the
+    fix to the quantum branch (the reset_index name placeholder). Hermetic — no file IO."""
+    import pandas as pd
+    from learning.NetParamsLner import NetParamsLner
+
+    df = pd.DataFrame({
+        "A": [3, 1, 3, 1, 1, 4, 5, 6], "B": [1, 4, 1, 4, 4, 7, 8, 3],
+        "C": [2, 3, 2, 3, 3, 5, 6, 7], "D": [3, 1, 3, 1, 1, 2, 9, 5],
+        "E": [5, 2, 5, 2, 2, 9, 1, 3],
+    })
+    degs = df["B"] * 10 + 0.7
+
+    cls_pot, _, _ = NetParamsLner.learn_pot_df(False, df.copy(), degs_col=degs, num_deg_bins=3)
+    assert np.isclose(cls_pot["last_col_with_vals"].sum(), 1.0)
+
+    q_pot, _, _ = NetParamsLner.learn_pot_df(True, df.copy(), degs_col=degs, num_deg_bins=3)
+    amps = q_pot["last_col_with_vals"]
+    total = (amps * np.conjugate(amps)).sum()
+    assert np.isclose(total.real, 1.0)
+    assert abs(total.imag) < 1e-9
+
+
 def test_pbnt_toolkit_imports():
     """The vendored PBNT toolkit (directory renamed PBNT -> pbnt, py2 imports fixed)
     imports cleanly on Python 3. It is off the QFog core path but kept working."""

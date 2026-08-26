@@ -45,16 +45,17 @@ pandas 3.0 / networkx 3.6.
   ones (complex-amplitude "quantum potentials"). This is the density-matrix-as-graph
   feature — the reason QB-nets are interesting alongside the superoperator work.
 
-### ✅ Learning subsystem — mostly works (needs `scipy`)
+### ✅ Learning subsystem — works (needs `scipy`)
 `learning/` has **no** dead dependencies (pure numpy/pandas/scipy). Verified running:
-Chow–Liu tree, naive Bayes, structure learner, hill-climbing.
+Chow–Liu tree, naive Bayes, structure learner, hill-climbing, and `NetParamsLner`
+(parameter learning) for both classical and quantum nets.
 
-- **Known bug:** `learning/NetParamsLner.py` fails in its **quantum** parameter-learning
-  branch (`KeyError: 'last_col_with_vals'`). This is *pre-existing*, not a port
-  regression — line 216 contains a literal placeholder `reset_index(name='"...')`, and
-  the surrounding `Series.reset_index(name=...)` reshape pattern (shared with
-  `NetStrucScorer.py:451`) is fragile under pandas 3.0. The classical path is fine.
-  Fixing the quantum branch is a small standalone task.
+- **Fixed:** `learning/NetParamsLner.py`'s **quantum** parameter-learning branch used to
+  fail with `KeyError: 'last_col_with_vals'`. The cause was a pre-existing unfilled
+  placeholder at line 216 — `reset_index(name='"...')` where every sibling line uses
+  `'last_col_with_vals'`. With the correct name, the quantum branch runs and the learned
+  conditional amplitudes are properly normalized (Σ|A|² = 1), as the module's own
+  `main()` check confirms. Guarded by a regression test.
 
 ### ✅ pbnt/ — vendored legacy toolkit, now imports
 The bundled Python Bayes Net Toolbox imports itself as lowercase `pbnt`, but the
@@ -78,7 +79,9 @@ and unshippable on Python 3.14. Reviving this means porting to modern
   (`r"""..."""`); a compile scan of the live code reports zero SyntaxWarnings.
 
 ## Suggested next steps
-1. Fix the `NetParamsLner` quantum branch + `NetStrucScorer` `reset_index(name=)` pattern.
+1. ~~Fix the `NetParamsLner` quantum branch.~~ **Done** — was an unfilled `reset_index(name=)`
+   placeholder; quantum parameter learning now normalized and tested. (`NetStrucScorer.py:451`
+   uses the same `reset_index(name='last_col_with_vals')` pattern and is fine.)
 2. ~~Rename `PBNT` → `pbnt` (or drop it, since it is off the core path).~~ **Done** — dir renamed + py2 imports fixed; imports guarded by a test.
 3. ~~Add a small `pytest` suite pinning the WetGrass / QuWetGrass marginals.~~ **Done** — see `tests/`.
 4. ~~Silence the docstring `SyntaxWarning`s.~~ **Done.**
