@@ -6,7 +6,7 @@ import Utilities as ut
 
 
 class BeamSplitter(BayesNode):
-    """
+    r"""
     The Constructor of this class builds a BayesNode that has a transition
     matrix appropriate for a beam splitter.
 

@@ -212,8 +212,8 @@ class NetParamsLner:
             pot_df = amp_df*ph_df
             del states_cols['degs_as_bins']
             
-            # this sets multi-index to column headers           
-            amp_df = amp_df.reset_index(name='"...')
+            # this sets multi-index to column headers
+            amp_df = amp_df.reset_index(name='last_col_with_vals')
             ph_df = ph_df.reset_index(name='last_col_with_vals')
             pot_df = pot_df.reset_index(name='last_col_with_vals')
             del pot_df['degs_as_bins']
