@@ -13,7 +13,7 @@ class WetGrass:
 
     @staticmethod
     def build_bnet():
-        r"""
+        """
         Builds CBnet called WetGrass with diamond shape
                 Cloudy
                 /    \

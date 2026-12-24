@@ -475,7 +475,7 @@ class DensityMatrix:
 
     @staticmethod
     def mag(dmat):
-        r"""
+        """
         mag= magnitude. Returns the norm of self.dmat_arr, where by norm we
         mean the usual norm used in Quantum Mechanics, called either
         Frobenius or 2-norm, \sqrt(\sum_index  abs(dmat_arr[index])^2)
