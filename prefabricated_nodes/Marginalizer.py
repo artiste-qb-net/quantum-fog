@@ -6,7 +6,7 @@ import Utilities as ut
 
 
 class Marginalizer(BayesNode):
-    r"""
+    """
     The Constructor of this class builds a BayesNode that has a transition
     matrix appropriate for a marginalizer node. Given a quantum state |a0,
     a1, a2,....> and asked to project along axis or component 2,

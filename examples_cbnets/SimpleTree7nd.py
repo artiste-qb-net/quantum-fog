@@ -10,7 +10,7 @@ class SimpleTree7nd:
 
     @staticmethod
     def build_bnet():
-        r"""
+        """
         Builds simple 7 node binary tree
                      a0
                    /    \
